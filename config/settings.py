@@ -41,7 +41,11 @@ os.environ.setdefault("NLTK_DATA", str(NLTK_DATA_DIR))
 
 for _d in (RAW_DATA_DIR, PROCESSED_DATA_DIR, EVALUATION_DATA_DIR, CLASSICAL_MODEL_DIR,
            TRANSFORMER_MODEL_DIR, HF_CACHE_DIR, EVAL_RESULTS_DIR, FIGURES_DIR, LOGS_DIR):
-    _d.mkdir(parents=True, exist_ok=True)
+    try:
+        _d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # Read-only deployment mounts should not prevent app startup.
+        pass
 
 # ---------------------------------------------------------------------------
 # Labels

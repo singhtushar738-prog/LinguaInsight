@@ -35,10 +35,35 @@ st.markdown("""<style>
 
 SAMPLE_PATH = settings.PROJECT_ROOT / "assets" / "sample_reviews.csv"
 
+# Built-in original multilingual demonstration reviews (2 per language across all 10 groups)
+# used when the git-ignored third-party test-split sample file is not present on disk.
+BUILT_IN_SAMPLE_CSV = """review_id,language,text,sentiment
+demo_01,en,"Build quality is outstanding and delivery arrived two days early. Highly recommend!",positive
+demo_02,en,"The cable stopped working after a single week and support never replied.",negative
+demo_03,hi-en,"Product bahut accha hai, quality is amazing aur price bhi reasonable hai!",positive
+demo_04,hi-en,"Yeh phone bilkul bekar hai, battery ek din bhi nahi chalti aur garam hota hai.",negative
+demo_05,hi,"यह उत्पाद बहुत अच्छा है और समय पर प्राप्त हुआ, मैं पूरी तरह संतुष्ट हूँ।",positive
+demo_06,hi,"गुणवत्ता बहुत खराब है और दो दिन में ही टूट गया, पैसे बर्बाद हो गए।",negative
+demo_07,de,"Hervorragende Verarbeitung und schnelle Lieferung, genau wie beschrieben.",positive
+demo_08,de,"Das Produkt ist okay, aber nichts Besonderes für diesen hohen Preis.",neutral
+demo_09,es,"Llegó a tiempo y funciona perfectamente, muy buena calidad y recomendable.",positive
+demo_10,es,"Muy mala experiencia, el artículo llegó roto y nadie responde.",negative
+demo_11,fr,"Excellent produit, facile à utiliser et livraison très rapide.",positive
+demo_12,fr,"Très déçu, l'appareil a cessé de fonctionner au bout d'une semaine.",negative
+demo_13,it,"Servizio eccellente, piatti deliziosi e personale gentilissimo. Torneremo presto!",positive
+demo_14,it,"Il servizio era lento e il cibo freddo, non tornerò in questo ristorante.",negative
+demo_15,pt,"Ótimo produto, chegou antes do prazo e superou minhas expectativas!",positive
+demo_16,pt,"O produto veio com defeito e a embalagem estava toda rasgada.",negative
+demo_17,ja,"使いやすくてデザインも綺麗です。購入して本当に良かったです。",positive
+demo_18,ja,"思ったより小さかったですが、普段使いには普通に使えます。",neutral
+demo_19,zh,"质量非常好，物流很快，包装仔细，非常满意这次购物。",positive
+demo_20,zh,"质量很差，用了两天就坏了，完全不推荐购买。",negative
+"""
+
 # 01 — Choose source
 st.markdown('<div class="bulk-step"><span class="num">01</span> Choose your review data</div>', unsafe_allow_html=True)
 with st.container(border=True):
-    st.markdown('<div class="bulk-card-title">Bring in a review dataset</div><p class="bulk-card-copy">Upload a CSV, TXT or TSV file, or use the included held-out sample to try the complete workflow.</p>', unsafe_allow_html=True)
+    st.markdown('<div class="bulk-card-title">Bring in a review dataset</div><p class="bulk-card-copy">Upload a CSV, TXT or TSV file, or use the included sample to try the complete workflow.</p>', unsafe_allow_html=True)
     source = st.radio("Data source", ["Upload a file", "Use the sample test-set file"], horizontal=True, label_visibility="collapsed")
     raw_bytes, file_name = None, None
     if source == "Upload a file":
@@ -50,7 +75,11 @@ with st.container(border=True):
         raw_bytes, file_name = SAMPLE_PATH.read_bytes(), SAMPLE_PATH.name
         st.caption("The sample contains real reviews from the held-out test split with dataset labels, so you can compare predictions against known labels.")
     else:
-        st.warning("Sample file not found. Run `python -m src.data_loader` or upload your own file.")
+        raw_bytes, file_name = BUILT_IN_SAMPLE_CSV.encode("utf-8"), "demo_multilingual_reviews.csv"
+        st.caption(
+            "Using the built-in 20-review multilingual demonstration sample (covering all 10 languages including Hinglish) "
+            "with ground-truth labels. Run `python -m src.data_loader` locally to use the 250-review held-out test sample."
+        )
 
 if raw_bytes is None:
     st.markdown('<div class="bulk-hint">Select a data source above to continue. Once a file is loaded, you can preview its rows and map the relevant columns.</div>', unsafe_allow_html=True)

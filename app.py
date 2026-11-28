@@ -19,20 +19,49 @@ st.markdown(
     </section>""", unsafe_allow_html=True
 )
 
-df = ui.dataset_required()
+df = ui.cached_dataset_optional()
 summary = ui.cached_summary()
 avail = ui.cached_available_models()
 metrics = ui.cached_metrics()
 
 st.markdown('<div class="ms-section-kicker">WORKSPACE OVERVIEW</div>', unsafe_allow_html=True)
 st.subheader("Your dataset, at a glance")
-if df is not None:
-    total = len(df)
-    test_n = int((df["split"] == "test").sum())
-    lang_n = int(df["language"].nunique())
-    source_n = int(df["source"].nunique())
+
+has_overview = df is not None or bool(summary)
+if has_overview:
     trained_n = sum(avail.values())
-    sentiment_n = df["sentiment"].value_counts()
+    if df is not None:
+        total = len(df)
+        test_n = int((df["split"] == "test").sum())
+        lang_n = int(df["language"].nunique())
+        source_n = int(df["source"].nunique())
+        sentiment_n = df["sentiment"].value_counts()
+        pos_n = int(sentiment_n.get("positive", 0))
+        neu_n = int(sentiment_n.get("neutral", 0))
+        neg_n = int(sentiment_n.get("negative", 0))
+        lang = (df.groupby("language").size().rename("Reviews").reset_index()
+                .sort_values("Reviews", ascending=True))
+        lang["Language"] = lang["language"].map(settings.language_name)
+    else:
+        total = int(summary.get("total_records", 0))
+        test_n = int(summary.get("split_sizes", {}).get("test", 0))
+        per_lang_meta = summary.get("per_language", {})
+        lang_n = len(per_lang_meta)
+        source_n = len(summary.get("sources", {}))
+        label_counts = summary.get("label_counts", {})
+        pos_n = int(label_counts.get("positive", 0))
+        neu_n = int(label_counts.get("neutral", 0))
+        neg_n = int(label_counts.get("negative", 0))
+        lang = pd.DataFrame([
+            {"language": code, "Language": settings.language_name(code), "Reviews": int(meta.get("sampled_records", 0))}
+            for code, meta in per_lang_meta.items()
+        ]).sort_values("Reviews", ascending=True)
+        st.caption(
+            "Cloud / lightweight mode: displaying measured corpus telemetry from `dataset_summary.json` "
+            "(third-party review texts are excluded from Git by dataset license; live inference uses the "
+            "committed classical models)."
+        )
+
     k = st.columns(5)
     k[0].metric("Total reviews", f"{total:,}", help="Processed review records in the project dataset")
     k[1].metric("Languages", f"{lang_n:02d}")
@@ -46,28 +75,25 @@ if df is not None:
         st.markdown('<div class="ms-section-kicker">SENTIMENT SNAPSHOT</div>', unsafe_allow_html=True)
         st.subheader("Review sentiment mix")
         sent = pd.DataFrame({"Sentiment": ["Positive", "Neutral", "Negative"],
-                             "Reviews": [int(sentiment_n.get("positive", 0)), int(sentiment_n.get("neutral", 0)), int(sentiment_n.get("negative", 0))]})
+                             "Reviews": [pos_n, neu_n, neg_n]})
         fig = px.pie(sent, names="Sentiment", values="Reviews", hole=.68,
-                     color="Sentiment", color_discrete_map={"Positive":"#19a879", "Neutral":"#94a3b8", "Negative":"#e35b68"})
+                     color="Sentiment", color_discrete_map={"Positive": "#19a879", "Neutral": "#94a3b8", "Negative": "#e35b68"})
         fig.update_traces(textposition="outside", textinfo="percent", hole=.68,
                           marker=dict(line=dict(color="#ffffff", width=4)))
-        fig.update_layout(height=360, margin=dict(t=12,b=35,l=10,r=10), showlegend=True,
-                          legend=dict(orientation="h",y=-.13,x=.5,xanchor="center",yanchor="top",
+        fig.update_layout(height=360, margin=dict(t=12, b=35, l=10, r=10), showlegend=True,
+                          legend=dict(orientation="h", y=-.13, x=.5, xanchor="center", yanchor="top",
                                       title_text="Sentiment"),
                           annotations=[dict(text=f"{total:,}<br><span style='font-size:11px;color:#8793a8'>REVIEWS</span>",
-                                            x=.5,y=.5,showarrow=False,font=dict(size=23,color="#14213a"))])
+                                            x=.5, y=.5, showarrow=False, font=dict(size=23, color="#14213a"))])
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         st.caption("Green = positive · Grey = neutral · Red = negative. Percentages are calculated from the selected project dataset.")
     with right:
         st.markdown('<div class="ms-section-kicker">GLOBAL COVERAGE</div>', unsafe_allow_html=True)
         st.subheader("Where the reviews come from")
-        lang = (df.groupby("language").size().rename("Reviews").reset_index()
-                .sort_values("Reviews", ascending=True))
-        lang["Language"] = lang["language"].map(settings.language_name)
         fig = px.bar(lang, x="Reviews", y="Language", orientation="h", text="Reviews",
                      color="Reviews", color_continuous_scale=["#b9c9ff", "#416cf3"])
         fig.update_traces(texttemplate="%{text:,}", textposition="outside", cliponaxis=False)
-        fig.update_layout(height=360, margin=dict(t=12,b=35,l=8,r=55),
+        fig.update_layout(height=360, margin=dict(t=12, b=35, l=8, r=55),
                           coloraxis_showscale=False, xaxis_title="Review records", yaxis_title=None,
                           plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})

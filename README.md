@@ -337,10 +337,12 @@ The repository ships a cohesive, 7-page **Streamlit** application (`app.py` + `p
 LinguaInsight/
 ├── .gitignore                              # Excludes raw corpora, HF cache, & large transformer weights
 ├── .streamlit/
-│   └── config.toml                         # Theme, upload limit (50 MB), & headless server config
+│   ├── config.toml                         # Theme, upload limit (50 MB), & headless server config
+│   └── secrets.toml.example                # Optional secrets template (no API keys required)
 ├── LICENSE                                 # MIT License
 ├── README.md                               # Executive engineering documentation (this document)
-├── requirements.txt                        # Pinned Python 3.11 dependency specification
+├── requirements.txt                        # Core & Streamlit Cloud runtime dependencies
+├── requirements-transformer.txt            # Optional PyTorch / Hugging Face XLM-R training dependencies
 ├── app.py                                  # Streamlit Overview Dashboard entrypoint
 ├── run_pipeline.py                         # One-command full pipeline orchestrator
 ├── config/
@@ -425,9 +427,12 @@ python -m venv .venv
 # Linux / macOS:
 source .venv/bin/activate
 
-# Install pinned dependencies
+# Install core dashboard & classical ML dependencies
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+
+# (Optional) Install PyTorch & Hugging Face dependencies for local XLM-R fine-tuning
+python -m pip install -r requirements-transformer.txt
 ```
 
 <sub>*GPU Acceleration (Optional)*: For CUDA-enabled NVIDIA GPUs on Windows, install the matching PyTorch CUDA wheel from [pytorch.org/get-started/locally](https://pytorch.org/get-started/locally/) inside the active `.venv`. CPU inference works out of the box.</sub>

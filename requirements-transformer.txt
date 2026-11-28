@@ -1,0 +1,17 @@
+# Optional transformer dependencies for local XLM-RoBERTa fine-tuning and inference.
+# Install inside your local `.venv`:
+#   python -m pip install -r requirements-transformer.txt
+#
+# For NVIDIA GPU acceleration on Windows/Linux, install the matching CUDA wheel from
+# https://pytorch.org/get-started/locally/ before installing this file.
+
+-r requirements.txt
+
+torch==2.15.0
+transformers==5.22.1
+tokenizers==0.23.3
+sentencepiece==0.2.2
+protobuf==7.36.2
+safetensors==0.8.0
+huggingface_hub==2.4.0
+
