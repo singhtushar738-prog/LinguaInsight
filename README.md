@@ -566,6 +566,8 @@ streamlit run app.py
 - **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
 - **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
 
+---
+
 - **Candidate Name**: Shubham Goel
 - **Enrollment / Roll No**: 2501940014
 - **GitHub Profile**: [@shubh29-creator](https://github.com/shubh29-creator)
@@ -574,6 +576,8 @@ streamlit run app.py
 - **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
 - **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
 
+---
+
 - **Candidate Name**: Tushar Singh 
 - **Enrollment / Roll No**: 2501940055
 - **GitHub Profile**: [@singhtushar738-prog](https://github.com/singhtushar738-prog)
@@ -581,6 +585,8 @@ streamlit run app.py
 - **Degree Program**: Master of Computer Applications (MCA)
 - **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
 - **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
+
+---
 
 - **Candidate Name**: Karan Singh 
 - **Enrollment / Roll No**: 2501940063
