@@ -323,12 +323,79 @@ Auditing all **962 errors (22.8%)** made by fine-tuned XLM-RoBERTa on the 4,223 
 
 ## Interactive Streamlit Analytics Platform
 
-Experience and test the live 7-page multilingual sentiment dashboard directly in your browser (no local setup required):
-- 🔗 **Public Live Deployment**: [https://linguainsight.streamlit.app](https://linguainsight.streamlit.app)
+The repository ships a cohesive, 7-page **Streamlit** application (`app.py` + `pages/`) deployed live at [linguainsight.streamlit.app](https://linguainsight.streamlit.app) with real-time single-review and bulk-CSV sentiment inference powered by the committed classical TF-IDF models (and optional fine-tuned / pretrained XLM-RoBERTa locally):
 
-[![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://linguainsight.streamlit.app)
-
-The repository ships a cohesive, 7-page **Streamlit** application (`app.py` + `pages/`) with live single-review & bulk-CSV analysis powered by the committed classical TF-IDF models on Streamlit Community Cloud (and optional fine-tuned / pretrained XLM-RoBERTa locally):
+<table width="100%">
+  <thead>
+    <tr>
+      <th colspan="2" align="center"><b>Overview Dashboard (<code>app.py</code>)</b></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="2" align="center">
+        <a href="https://linguainsight.streamlit.app" target="_blank">
+          <img src="assets/screenshots/01_dashboard.png" alt="LinguaInsight Overview Dashboard" width="96%">
+        </a>
+        <br><sub><em>Corpus KPIs (28,152 reviews, 10 languages), sentiment mix donut, global coverage bars, and workspace routing.</em></sub>
+      </td>
+    </tr>
+    <tr>
+      <th width="50%" align="center"><b>1. Single Review Analysis</b></th>
+      <th width="50%" align="center"><b>2. Bulk Review Analysis</b></th>
+    </tr>
+    <tr>
+      <td align="center">
+        <a href="https://linguainsight.streamlit.app/Single_Review_Analysis" target="_blank">
+          <img src="assets/screenshots/02_single_review.png" alt="Single Review Analysis Live Prediction" width="98%">
+        </a>
+        <br><sub><em>Live Hinglish code-mix detection (73% confidence), sentiment probability card (7 ms), and feature attributions.</em></sub>
+      </td>
+      <td align="center">
+        <a href="https://linguainsight.streamlit.app/Bulk_Review_Analysis" target="_blank">
+          <img src="assets/screenshots/03_bulk_review.png" alt="Bulk Review Analysis Batch Results" width="98%">
+        </a>
+        <br><sub><em>One-click 10-language sample or custom CSV batch scoring with ground-truth agreement (95% acc) and export.</em></sub>
+      </td>
+    </tr>
+    <tr>
+      <th width="50%" align="center"><b>3. Multilingual Analytics</b></th>
+      <th width="50%" align="center"><b>4. Model Evaluation</b></th>
+    </tr>
+    <tr>
+      <td align="center">
+        <a href="https://linguainsight.streamlit.app/Multilingual_Analytics" target="_blank">
+          <img src="assets/screenshots/04_multilingual_analytics.png" alt="Multilingual Sentiment Dashboard" width="98%">
+        </a>
+        <br><sub><em>Interactive 10-language filtering, corpus KPIs, sentiment composition, and length distribution telemetry.</em></sub>
+      </td>
+      <td align="center">
+        <a href="https://linguainsight.streamlit.app/Model_Evaluation" target="_blank">
+          <img src="assets/screenshots/05_model_evaluation.png" alt="Model Evaluation Benchmark" width="98%">
+        </a>
+        <br><sub><em>Held-out 4,223-review leaderboard highlighting XLM-R (0.728 Macro-F1) vs. fast classical baselines (1.30 ms).</em></sub>
+      </td>
+    </tr>
+    <tr>
+      <th width="50%" align="center"><b>5. Error Analysis</b></th>
+      <th width="50%" align="center"><b>6. Model Comparison</b></th>
+    </tr>
+    <tr>
+      <td align="center">
+        <a href="https://linguainsight.streamlit.app/Error_Analysis" target="_blank">
+          <img src="assets/screenshots/06_error_analysis.png" alt="Error Analysis Failure Modes" width="98%">
+        </a>
+        <br><sub><em>Failure-mode diagnostics (962 errors, 22.8%), confusion breakdown, linguistic cue uplift, and model disagreements.</em></sub>
+      </td>
+      <td align="center">
+        <a href="https://linguainsight.streamlit.app/Model_Comparison" target="_blank">
+          <img src="assets/screenshots/07_model_comparison.png" alt="Head-to-Head Model Comparison" width="98%">
+        </a>
+        <br><sub><em>Head-to-head TF-IDF vs. XLM-RoBERTa quality, per-language Macro-F1 deltas, and computational cost trade-offs.</em></sub>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 | Workspace Page | Capabilities & Engineering Highlights |
 |:---|:---|
@@ -378,6 +445,8 @@ LinguaInsight/
 │   ├── 4_Model_Evaluation.py               # Metrics, confusion matrices & training history
 │   ├── 5_Error_Analysis.py                 # Error breakdown, cue statistics & disagreement audit
 │   └── 6_Model_Comparison.py               # Classical vs. Transformer trade-off dashboard
+├── assets/
+│   └── screenshots/                        # 7 live Streamlit workspace page captures (PNG)
 ├── data/
 │   └── processed/
 │       ├── dataset_summary.json            # Measured corpus cleaning, sampling & lexicon statistics
