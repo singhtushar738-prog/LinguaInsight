@@ -19,8 +19,6 @@
   <a href="https://linguainsight.streamlit.app" target="_blank">
     <img src="https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit Live Demo">
   </a>
-  <br><br>
-  <b>🚀 Live Interactive Analytics Dashboard:</b> <a href="https://linguainsight.streamlit.app">https://linguainsight.streamlit.app</a>
 </p>
 
 ---
