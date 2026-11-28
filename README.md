@@ -3,16 +3,24 @@
 # LinguaInsight — Multilingual Review Sentiment Analysis System
 ### Cross-Lingual NLP Engineering: Fine-Tuned XLM-RoBERTa, TF-IDF Baselines, Hinglish Code-Mixing & Interactive Analytics
 
+[![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://linguainsight.streamlit.app)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x%20%7C%20CUDA-EE4C2C.svg?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![HuggingFace](https://img.shields.io/badge/HuggingFace-XLM--RoBERTa-FFD21E.svg?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-TF--IDF%20%7C%20LR%20%26%20SVM-F7931E.svg?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-Analytics%20Dashboard-FF4B4B.svg?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
 <p align="center">
   <b>An end-to-end multilingual Natural Language Processing & sentiment intelligence platform spanning 10 language groups — including Hindi-English code-mixed text (Hinglish).</b><br>
   Covering multi-corpus curation (28,152 reviews), script-aware preprocessing, hybrid language identification, classical TF-IDF baselines, fine-tuned XLM-RoBERTa, formal attribution explainability, quantitative error analysis, and a 7-page Streamlit analytics workspace.
+</p>
+
+<p align="center">
+  <a href="https://linguainsight.streamlit.app" target="_blank">
+    <img src="https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit Live Demo">
+  </a>
+  <br><br>
+  <b>🚀 Live Interactive Analytics Dashboard:</b> <a href="https://linguainsight.streamlit.app">https://linguainsight.streamlit.app</a>
 </p>
 
 ---
@@ -317,7 +325,12 @@ Auditing all **962 errors (22.8%)** made by fine-tuned XLM-RoBERTa on the 4,223 
 
 ## Interactive Streamlit Analytics Platform
 
-The repository ships a cohesive, 7-page **Streamlit** application (`app.py` + `pages/`) with automatic fallback to `cardiffnlp/twitter-xlm-roberta-base-sentiment` (with visible provenance notice) when local fine-tuned weights are absent:
+Experience and test the live 7-page multilingual sentiment dashboard directly in your browser (no local setup required):
+- 🔗 **Public Live Deployment**: [https://linguainsight.streamlit.app](https://linguainsight.streamlit.app)
+
+[![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://linguainsight.streamlit.app)
+
+The repository ships a cohesive, 7-page **Streamlit** application (`app.py` + `pages/`) with live single-review & bulk-CSV analysis powered by the committed classical TF-IDF models on Streamlit Community Cloud (and optional fine-tuned / pretrained XLM-RoBERTa locally):
 
 | Workspace Page | Capabilities & Engineering Highlights |
 |:---|:---|
