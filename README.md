@@ -562,12 +562,33 @@ streamlit run app.py
 - **Enrollment / Roll No**: 2501940012
 - **GitHub Profile**: [@vsbeginner](https://github.com/vsbeginner)
 - **LinkedIn Profile**: [Vinayak Sharma](https://www.linkedin.com/in/vinayak-sharma-24a8aa384/)
-- **Email Contact**: vsbeginner14@gmail.com
 - **Degree Program**: Master of Computer Applications (MCA)
 - **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
 - **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
-- **Specialization**: Artificial Intelligence, Machine Learning & Deep Learning
 
+- **Candidate Name**: Shubham Goel
+- **Enrollment / Roll No**: 2501940014
+- **GitHub Profile**: [@shubh29-creator](https://github.com/shubh29-creator)
+- **LinkedIn Profile**: [Shubham Goel](https://www.linkedin.com/in/shubham-goel-7009112ab/)
+- **Degree Program**: Master of Computer Applications (MCA)
+- **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
+- **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
+
+- **Candidate Name**: Tushar Singh 
+- **Enrollment / Roll No**: 2501940055
+- **GitHub Profile**: [@singhtushar738-prog](https://github.com/singhtushar738-prog)
+- **LinkedIn Profile**: [Tushar Singh](https://www.linkedin.com/in/tushar-singh-aiml/)
+- **Degree Program**: Master of Computer Applications (MCA)
+- **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
+- **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
+
+- **Candidate Name**: Karan Singh 
+- **Enrollment / Roll No**: 2501940063
+- **GitHub Profile**: [@KaranSingh-36](https://github.com/KaranSingh-36)
+- **LinkedIn Profile**: [Karan Singh]
+- **Degree Program**: Master of Computer Applications (MCA)
+- **Institution**: Department of Computer Science & Engineering, K.R. Mangalam University
+- **Academic Course**: Language Technologies and Text Intelligence (ETMMTI303)
 ---
 
 <div align="center">
