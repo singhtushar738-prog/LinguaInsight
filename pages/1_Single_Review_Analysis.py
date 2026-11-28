@@ -46,7 +46,7 @@ with st.expander("Load an example", expanded=False):
     if c1.button("Use demonstration sample"):
         st.session_state.single_text = DEMO_SAMPLES[choice]
         st.session_state.single_gold = None
-    df = ui.dataset_required()
+    df = ui.cached_dataset_optional()
     if df is not None:
         test = df[df["split"] == "test"]
         lang_filter = c2.selectbox("Real test-set review - language", ["any"] + sorted(test["language"].unique()),
@@ -57,6 +57,11 @@ with st.expander("Load an example", expanded=False):
             st.session_state.single_text = row["text"]
             st.session_state.single_gold = {"sentiment": row["sentiment"], "original_label": row["original_label"],
                                             "language": row["language"], "source": row["source"]}
+    else:
+        c2.caption(
+            "Use the 11 built-in multilingual demonstration samples on the left or paste any review below. "
+            "Random test-split sampling activates locally after running `python -m src.data_loader`."
+        )
 
 st.markdown('<div class="ms-step"><span>01</span> Review input</div>', unsafe_allow_html=True)
 with st.container(border=True):

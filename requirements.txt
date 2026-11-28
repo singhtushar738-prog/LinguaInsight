@@ -1,6 +1,12 @@
-# Multilingual Review Sentiment Analysis System
-# Tested with Python 3.11 inside the project's .venv (versions pinned to the tested set).
-# Install:  python -m pip install -r requirements.txt
+# LinguaInsight — Multilingual Review Sentiment Analysis System
+# Streamlit Community Cloud & core runtime dependencies (Python 3.11 tested).
+#
+# Note: Heavy PyTorch / Hugging Face Transformer training dependencies are separated into
+# `requirements-transformer.txt` so Streamlit Community Cloud builds quickly within CPU/RAM
+# limits using the committed classical TF-IDF models and pre-computed evaluation artefacts.
+#
+# Core install:        python -m pip install -r requirements.txt
+# Full (+ XLM-R GPU):  python -m pip install -r requirements-transformer.txt
 
 # Data processing
 numpy==2.2.6
@@ -8,22 +14,11 @@ pandas==3.1.0
 pyarrow==26.0.0
 requests==2.34.2
 
-# Classical NLP / ML
+# Classical NLP / ML (pinned to match committed models/classical/*.joblib artefacts)
 scikit-learn==1.9.1
 joblib==1.6.0
 nltk==3.10.4
 langdetect==1.0.9
-
-# Transformers (XLM-RoBERTa)
-# On Windows/macOS this installs the CPU build of PyTorch. For an NVIDIA GPU see
-# https://pytorch.org/get-started/locally/ (GPU is optional; CPU inference works).
-torch==2.15.0
-transformers==5.22.1
-tokenizers==0.23.3
-sentencepiece==0.2.2
-protobuf==7.36.2
-safetensors==0.8.0
-huggingface_hub==2.4.0
 
 # Visualisation and UI
 matplotlib==3.11.2

@@ -141,9 +141,37 @@ def cached_dataset() -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
+def cached_dataset_optional() -> pd.DataFrame | None:
+    """Return the processed dataset when present on disk, or None in summary/cloud mode."""
+    if not (settings.PROCESSED_DATA_DIR / "reviews_all.csv").exists():
+        return None
+    return cached_dataset()
+
+
+@st.cache_data(show_spinner=False)
 def cached_summary() -> dict:
     from src.data_loader import load_summary
     return load_summary()
+
+
+@st.cache_data(show_spinner=False)
+def cached_eda_summary() -> dict:
+    import json
+    path = settings.REPORTS_DIR / "eda_summary.json"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@st.cache_data(show_spinner=False)
+def cached_error_analysis_summary() -> dict:
+    import json
+    path = settings.EVAL_RESULTS_DIR / "error_analysis_summary.json"
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 @st.cache_data(show_spinner=False)

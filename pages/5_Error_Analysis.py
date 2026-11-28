@@ -22,7 +22,133 @@ if not ui.evaluation_required():
 preds = ui.cached_predictions()
 keys = ea.model_keys_in(preds)
 if not keys:
-    st.error("No model prediction columns were found in the saved evaluation file.")
+    err_summary = ui.cached_error_analysis_summary()
+    metrics_data = ui.cached_metrics()
+    n_test = int(metrics_data.get("n_test", 4223))
+    summary_keys = [k for k in err_summary if k in settings.MODEL_DISPLAY_NAMES]
+    if not summary_keys:
+        st.error("No model prediction columns or error analysis summaries were found.")
+        st.stop()
+
+    st.caption(
+        "Cloud / lightweight mode: displaying measured error-analysis telemetry from "
+        "`reports/evaluation_results/error_analysis_summary.json` (4,223 held-out test reviews). "
+        "Review-level text browsing activates locally after running `python -m src.evaluation`."
+    )
+    default_idx = summary_keys.index(settings.MODEL_XLMR_FT) if settings.MODEL_XLMR_FT in summary_keys else 0
+    key = st.selectbox("Model to analyse", summary_keys, index=default_idx,
+                       format_func=lambda k: settings.MODEL_DISPLAY_NAMES.get(k, k))
+    m_err = err_summary[key]
+    err_count = int(m_err["errors"])
+    err_rate = err_count / max(n_test, 1)
+    et_df = pd.DataFrame(m_err.get("error_types", []))
+    el_df = pd.DataFrame(m_err.get("errors_by_language", []))
+    cs_df = pd.DataFrame(m_err.get("cue_statistics", []))
+
+    c = st.columns(4)
+    c[0].metric("Test reviews", f"{n_test:,}")
+    c[1].metric("Errors", f"{err_count:,}")
+    c[2].metric("Error rate", f"{err_rate:.1%}")
+    if not et_df.empty:
+        top_c = et_df.iloc[0]
+        c[3].metric("Top confusion", f"{top_c['true_label']} → {top_c['predicted_label']}", f"{int(top_c['count']):,} reviews")
+    else:
+        c[3].metric("Top confusion", "n/a")
+
+    if not et_df.empty and not el_df.empty:
+        top_c = et_df.iloc[0]
+        top_l = el_df.iloc[0]
+        st.markdown(
+            f'<div class="ms-panel"><div class="ms-panel-title">Quick read</div>'
+            f'<div class="ms-muted">Most frequent confusion: <b>{top_c["true_label"]} → '
+            f'{top_c["predicted_label"]}</b> ({int(top_c["count"]):,} reviews, {top_c["share_of_errors"]:.1%} of errors) '
+            f'&nbsp; · &nbsp; Highest language error rate: <b>{top_l["language"]}</b> '
+            f'({top_l["error_rate"]:.1%}, n={int(top_l["n"]):,})</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown('<div class="ms-section-kicker">EXPLORE THE FAILURE MODES</div>', unsafe_allow_html=True)
+    stabs = st.tabs([
+        "Confusion breakdown", "By language", "Error patterns (cues)",
+        "Model disagreements (LR vs XLM-R)", "Causes & limitations",
+    ])
+    with stabs[0]:
+        if not et_df.empty:
+            et_plot = et_df.assign(pair=et_df["true_label"] + " → " + et_df["predicted_label"])
+            fig = px.bar(et_plot, x="pair", y="count", text="count", color_discrete_sequence=["#4169F5"])
+            fig.update_traces(textposition="outside", cliponaxis=False)
+            fig.update_layout(xaxis_title="True → Predicted", yaxis_title="Misclassified reviews", height=360,
+                              margin=dict(l=15, r=20, t=30, b=15), plot_bgcolor="white", paper_bgcolor="white")
+            st.plotly_chart(fig, width="stretch")
+            st.dataframe(et_df.style.format({"share_of_errors": "{:.1%}"}), hide_index=True, width="stretch")
+    with stabs[1]:
+        if not el_df.empty:
+            fig = px.bar(
+                el_df, x="language", y="error_rate",
+                text=el_df["error_rate"].map("{:.1%}".format),
+                hover_data=["n", "errors"], color_discrete_sequence=["#4169F5"],
+            )
+            fig.update_traces(textposition="outside", cliponaxis=False)
+            fig.update_layout(yaxis_tickformat=".0%", xaxis_title=None, yaxis_title="Error rate",
+                              height=390, margin=dict(l=15, r=20, t=35, b=15), plot_bgcolor="white", paper_bgcolor="white")
+            st.plotly_chart(fig, width="stretch")
+            st.dataframe(el_df.style.format({"error_rate": "{:.1%}"}), hide_index=True, width="stretch")
+    with stabs[2]:
+        st.caption(
+            "Cues are transparent keyword and length heuristics. They compare error rates on reviews with vs. without "
+            "each linguistic cue."
+        )
+        if not cs_df.empty:
+            long = cs_df.melt(id_vars="cue", value_vars=["error_rate_with_cue", "error_rate_without_cue"],
+                              var_name="group", value_name="error_rate")
+            fig = px.bar(long, x="cue", y="error_rate", color="group", barmode="group",
+                         color_discrete_sequence=["#4169F5", "#A8B2C4"],
+                         labels={"cue": "Linguistic cue", "error_rate": "Error rate", "group": "Review group"})
+            fig.update_layout(yaxis_tickformat=".0%", xaxis_title=None, height=390,
+                              margin=dict(l=15, r=20, t=35, b=15), plot_bgcolor="white", paper_bgcolor="white")
+            st.plotly_chart(fig, width="stretch")
+            cs_view = cs_df.copy()
+            cs_view["description"] = cs_view["cue"].map(ea.CUE_DESCRIPTIONS)
+            st.dataframe(cs_view.style.format({"error_rate_with_cue": "{:.1%}", "error_rate_without_cue": "{:.1%}",
+                                               "difference": "{:+.1%}"}), hide_index=True, width="stretch")
+    with stabs[3]:
+        dis_rows = err_summary.get("disagreement_lr_vs_xlmr", [])
+        if dis_rows:
+            dis_df = pd.DataFrame(dis_rows)
+            tot_dis = int(dis_df["disagreements"].sum())
+            xlmr_wins = int(dis_df["xlmr_finetuned"].sum())
+            lr_wins = int(dis_df["tfidf_logreg"].sum())
+            neither = int(dis_df["neither"].sum())
+            st.markdown(
+                f"**TF-IDF + LR** and **Fine-Tuned XLM-R** disagree on **{tot_dis:,}** of {n_test:,} test reviews "
+                f"({tot_dis / max(n_test, 1):.1%}): XLM-R is right on **{xlmr_wins:,}**, LR on **{lr_wins:,}**, "
+                f"and neither on **{neither:,}**."
+            )
+            fig = px.bar(dis_df, x="language", y=["xlmr_finetuned", "tfidf_logreg", "neither"], barmode="stack",
+                         color_discrete_map={"xlmr_finetuned": "#F58518", "tfidf_logreg": "#4C78A8", "neither": "#9A9CA5"},
+                         labels={"value": "Disagreement reviews", "variable": "Correct model"})
+            fig.update_layout(xaxis_title=None, height=380, margin=dict(l=15, r=20, t=30, b=15),
+                              plot_bgcolor="white", paper_bgcolor="white")
+            st.plotly_chart(fig, width="stretch")
+            st.dataframe(dis_df.style.format({"disagreement_rate": "{:.1%}"}), hide_index=True, width="stretch")
+        else:
+            st.info("Disagreement summary not available.")
+    with stabs[4]:
+        st.markdown("### Possible causes of errors")
+        for title, description in ea.POSSIBLE_CAUSES.items():
+            with st.expander(title):
+                st.write(description)
+        st.markdown("### Evaluation limitations")
+        st.markdown(
+            """
+- **Labels are proxies.** MARC and B2W labels come from star ratings (1–2 → negative, 3 → neutral, 4–5 → positive). A 3-star review is not always neutral in tone, which limits agreement with the neutral class.
+- **Different domains per language.** Amazon products (en/de/es/fr/ja/zh), Brazilian e-commerce (pt), restaurant reviews (it), product/service reviews (hi) and political tweets (Hinglish). Language and domain difficulty are therefore intertwined.
+- **Translated text.** Italian reviews are machine-translated from English Yelp reviews and Hindi reviews were translated from English by annotators.
+- **Class imbalance.** Hindi has no neutral class; Italian and Portuguese are mostly positive.
+- **Sarcasm, irony and implicit sentiment** are not modelled explicitly by either approach.
+- **Single test split.** Results come from one stratified split (seed 42); small language subsets have wider uncertainty.
+"""
+        )
     st.stop()
 
 default = keys.index(settings.MODEL_XLMR_FT) if settings.MODEL_XLMR_FT in keys else 0

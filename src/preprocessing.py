@@ -225,13 +225,32 @@ NLTK_STOPWORD_LANGUAGES = {
     "it": "italian", "pt": "portuguese", "hi": "hinglish",
 }
 
+# Compact built-in fallback function words used when NLTK corpora are not
+# downloaded on disk (e.g. Streamlit Community Cloud). Keeps Hinglish token
+# tagging and European-language disambiguation accurate without network I/O.
+_FALLBACK_STOPWORDS: dict[str, frozenset[str]] = {
+    "en": frozenset({
+        "a", "an", "the", "is", "am", "are", "was", "were", "be", "been", "being",
+        "have", "has", "had", "do", "does", "did", "will", "would", "could", "should",
+        "and", "or", "but", "if", "not", "no", "of", "to", "in", "on", "at", "for",
+        "with", "by", "from", "as", "it", "this", "that", "these", "those", "very",
+        "so", "too", "just", "my", "your", "our", "their", "his", "her", "i", "you",
+        "he", "she", "we", "they", "me", "him", "us", "them", "only", "also", "then",
+    }),
+    "de": frozenset({"der", "die", "das", "und", "ist", "nicht", "ein", "eine", "mit", "für", "aber", "zu", "in", "den", "von", "se"}),
+    "es": frozenset({"el", "la", "los", "las", "de", "en", "y", "a", "que", "es", "un", "una", "por", "con", "no", "para", "se", "pero", "su", "al"}),
+    "fr": frozenset({"le", "la", "les", "de", "des", "du", "un", "une", "et", "est", "en", "que", "qui", "pour", "pas", "ne", "dans", "se", "ce", "mais"}),
+    "it": frozenset({"il", "lo", "la", "i", "gli", "le", "di", "a", "da", "in", "con", "su", "per", "e", "che", "non", "se", "hai", "un", "una", "ma"}),
+    "pt": frozenset({"o", "a", "os", "as", "de", "do", "da", "em", "um", "uma", "para", "com", "não", "nao", "se", "que", "por", "e", "mas", "no", "na"}),
+}
+
 
 @lru_cache(maxsize=None)
 def get_stopwords(language: str) -> frozenset[str]:
-    """NLTK stop-word list for a language, or an empty set when unavailable.
+    """NLTK stop-word list for a language, falling back to core function words when offline.
 
-    Used only for exploratory word-frequency charts. If the NLTK corpus has
-    not been downloaded the function degrades gracefully to an empty set.
+    Used only for exploratory word-frequency charts and Hinglish lexicon disambiguation.
+    If the NLTK corpus has not been downloaded the function degrades gracefully.
     """
     name = NLTK_STOPWORD_LANGUAGES.get(language)
     if name is None or name == "hinglish":
@@ -241,7 +260,7 @@ def get_stopwords(language: str) -> frozenset[str]:
         from nltk.corpus import stopwords
         return frozenset(stopwords.words(name))
     except (LookupError, OSError):
-        return frozenset()
+        return _FALLBACK_STOPWORDS.get(language, frozenset())
 
 
 def top_terms(texts: Iterable[str], language: str | None, n: int = 20,

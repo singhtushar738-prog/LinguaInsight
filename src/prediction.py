@@ -55,7 +55,13 @@ def load_model(key: str):
         from src.classical_model import PerLanguageSentimentModel
         return PerLanguageSentimentModel.load()
     if key in TRANSFORMER_KEYS:
-        from src.transformer_model import TransformerSentimentModel
+        try:
+            from src.transformer_model import TransformerSentimentModel
+        except ImportError as exc:
+            raise ImportError(
+                "Transformer models require optional PyTorch/Transformers dependencies. "
+                "Install them locally with `pip install -r requirements-transformer.txt`."
+            ) from exc
         return TransformerSentimentModel.load(key)
     raise ValueError(f"Unknown model key: {key}")
 
